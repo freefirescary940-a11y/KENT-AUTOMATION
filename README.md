@@ -26,7 +26,7 @@ kent-stock-app/
    ```
 5. Open http://localhost:3000
 
-**Admin login:** ID `gnane`, password `9032` (first time only – change it in Setup → Admin login).
+**Admin login:** ID `gnane`. There is no default password. Before the first start, set `ADMIN_PASSWORD` in your `.env` file (or in the host's environment variables), using at least 8 characters. Change it later in Setup → Admin login.
 Technicians: admin creates their ID and password in Setup → Technicians.
 
 ## Use on phones
@@ -73,3 +73,11 @@ Render's free plan erases the server's files on every restart and deploy. To kee
 3. Make sure `server.js` and `package.json` are the latest versions on GitHub (they use the `pg` package).
 4. Open `your-link/api/health`. It must say `"storage": "database (safe)"`.
 Everything is then stored in the database, so deploys and restarts no longer erase anything.
+
+## Editor workspace (separate billing & estimation for a friend)
+Setup -> **Editors** lets the admin add a friend's email. That person logs in from the **Admin / Editor** tab on the login page with Email OTP (same mail provider as admin) and lands in a completely separate workspace:
+- Left sidebar: **Billing**, **Estimation**, **Setup**. Billing and Estimation have a form with a live preview next to it, and PDF download.
+- Setup holds the friend's own business name, address, GSTIN, logo, theme colour, bank details, GST mode (inclusive / add on top / none), number prefixes and terms.
+- Editors **cannot see anything of yours**: `/api/state` returns nothing for them, every admin/manager route answers 403, and their data is stored apart in `db.editorData[<email>]`.
+- Removing an editor (or "Logout" next to them) cuts access immediately. Their saved bills stay in the database and come back if the same email is added again.
+- After pulling these changes run `cd client && npm install && npm run build` so `Public/` is rebuilt.
